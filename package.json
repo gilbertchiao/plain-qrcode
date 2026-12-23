@@ -1,0 +1,41 @@
+{
+  "name": "plain-qrcode",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "preview": "vite preview --host 127.0.0.1",
+    "tauri": "tauri",
+    "build:desktop": "tsc --noEmit && vite build --mode desktop"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@tauri-apps/plugin-fs": "2.8.0",
+    "@tauri-apps/plugin-clipboard-manager": "2.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.77.0",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "26.6.12",
+    "@types/pngjs": "6.0.5",
+    "@playwright/test": "1.66.1",
+    "@zxing/library": "0.23.0",
+    "pngjs": "7.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

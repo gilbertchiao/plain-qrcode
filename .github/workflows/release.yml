@@ -1,0 +1,75 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Ensure release tag matches package version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw 'Version/tag mismatch' }
+          $desktop=(Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($desktop -ne $version) { throw 'Desktop version mismatch' }
+      - run: npm ci
+      - run: npm run lint && npm test && npm run build
+      - run: npx playwright install chromium
+      - run: npm run test:e2e
+      - name: Package static website
+        shell: pwsh
+        run: |
+          New-Item -Type Directory -Path artifacts -Force | Out-Null
+          Copy-Item LICENSE dist/LICENSE
+          Compress-Archive -Path dist/* -DestinationPath artifacts/web-dist.zip
+      - run: rustup show
+      - run: rustup target add x86_64-pc-windows-msvc
+      - name: Windows portable and normal setup
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc -- --locked
+      - name: Collect normal Windows assets
+        shell: pwsh
+        run: |
+          $release='src-tauri/target/x86_64-pc-windows-msvc/release'
+          Copy-Item "$release/plain-qrcode.exe" artifacts/plain-qrcode-windows-x64.exe
+          $setup=Get-ChildItem "$release/bundle/nsis/*-setup.exe"
+          if (@($setup).Count -ne 1) { throw 'Expected one NSIS setup' }
+          Copy-Item $setup.FullName artifacts/plain-qrcode-windows-x64-setup.exe
+          $msi=Get-ChildItem "$release/bundle/msi/*.msi"
+          if (@($msi).Count -ne 1) { throw 'Expected one MSI' }
+          Copy-Item $msi.FullName artifacts/plain-qrcode-windows-x64.msi
+      - name: Offline NSIS installer
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc --config src-tauri/tauri.offline.conf.json -- --locked
+      - name: Collect and checksum all assets
+        shell: pwsh
+        run: |
+          $release='src-tauri/target/x86_64-pc-windows-msvc/release'
+          $setup=Get-ChildItem "$release/bundle/nsis/*-setup.exe"
+          if (@($setup).Count -ne 1) { throw 'Expected one offline setup' }
+          Copy-Item $setup.FullName artifacts/plain-qrcode-windows-x64-offline-setup.exe
+          Copy-Item -LiteralPath LICENSE,public/THIRD_PARTY_NOTICES.txt -Destination artifacts
+          Get-ChildItem artifacts -File | Sort-Object Name | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content artifacts/SHA256SUMS -Encoding utf8
+      - name: Create draft release for review
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem artifacts -File | ForEach-Object FullName)
+          gh release create "$env:GITHUB_REF_NAME" @files --draft --verify-tag --generate-notes --title "Plain QR Code $env:GITHUB_REF_NAME"
