@@ -1,0 +1,21 @@
+[package]
+name = "plain-qrcode"
+version = "0.1.0"
+description = "A local-only QR Code generator"
+edition = "2024"
+license = "MIT"
+rust-version = "1.100"
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.1", features = ["image-png"] }
+tauri-plugin-dialog = "=2.9.0"
+tauri-plugin-fs = "=2.8.0"
+tauri-plugin-clipboard-manager = "=2.5.0"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

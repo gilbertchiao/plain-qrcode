@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="純文字、完全本機產生的 QR Code 工具，無廣告、無追蹤。">
+  <title>Plain QR Code</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><img src="./favicon.svg" width="36" height="36" alt=""><div><h1>Plain QR Code</h1><p>純文字 QR Code 產生器</p></div></div>
+    <span class="pill"><i></i> 本機處理 · 無追蹤</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">JUST THE TEXT</p>
+      <h2>輸入文字，<br class="mobile-break">原樣產生 QR Code。</h2>
+      <p>網址也只是文字。所有內容在你的裝置上產生，不會上傳、不會改成短網址。</p>
+    </section>
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-title"><h3 id="input-heading">01　輸入內容</h3><button id="clear" class="text-button" type="button">清除</button></div>
+        <label for="payload" class="sr-only">輸入要編碼的文字</label>
+        <textarea id="payload" placeholder="輸入任意文字、網址或多行內容…" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <div class="counter"><span id="byte-count">0 UTF-8 bytes</span><span>不變更輸入內容</span></div>
+        <div class="settings">
+          <label for="ecc">錯誤修正等級<select id="ecc"><option value="L">L · 低</option><option value="M" selected>M · 標準</option><option value="Q">Q · 高</option><option value="H">H · 最高</option></select></label>
+          <label for="scale">PNG 模組倍率<select id="scale"><option value="4">4× · 小</option><option value="8" selected>8× · 標準</option><option value="12">12× · 大</option><option value="16">16× · 最大</option></select></label>
+        </div>
+        <p class="hint">更高的錯誤修正等級可容忍更多損傷，但可編碼的資料較少。輸出保留四周留白。</p>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+      <section class="panel output-panel" aria-labelledby="output-heading">
+        <div class="panel-title"><h3 id="output-heading">02　預覽與匯出</h3><span id="version" class="version">尚未產生</span></div>
+        <div class="preview" id="preview"><div class="placeholder" id="placeholder"><img src="./favicon.svg" width="72" height="72" alt=""><span>輸入文字後顯示 QR Code</span></div><canvas id="qr" role="img" aria-label="產生的 QR Code" hidden></canvas></div>
+        <p id="dimensions" class="dimensions" aria-live="polite">— × — px</p>
+        <div class="actions"><button class="primary" id="save-png" disabled type="button">下載 PNG</button><button id="save-svg" disabled type="button">下載 SVG</button><button id="copy" disabled type="button">複製圖片</button></div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <footer>無帳號 · 無廣告 · 無短網址跳轉　<span>MIT License</span></footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
