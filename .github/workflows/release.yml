@@ -2,6 +2,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -9,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
+    if: github.ref_type == 'tag'
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:
