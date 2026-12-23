@@ -30,14 +30,7 @@
     npx playwright install chromium
     npm run test:e2e
 
-dist/ 是完整靜態網站，可部署到 Nginx、Caddy 或 GitHub Pages 子路徑，不需要 Node.js server。build 使用相對 base，另有 npm run build:desktop 供 Tauri，請不要把 desktop 產物部署到公網。
-
-### GitHub Pages
-
-1. 依你的公開意願設定 repo 及 Pages；在 Settings → Pages → Source 選 GitHub Actions。
-2. Settings → Secrets and variables → Actions → Variables 設定 DEPLOY_PAGES=true 後，main 通過檢查的 push 或手動 dispatch 會發布網頁。
-3. 專案公開 Pages 預期位置為 https://gilbertchiao.github.io/plain-qrcode/ （未啟用不是有效服務）。
-4. 驗收發布後，用瀏覽器開發工具檢視 Network；首次只載入本站資源，預覽、下載、清除不得產生 HTTP(S) 請求。GitHub Pages 的不同路徑共享來源，若要做企業級隔離，使用獨立網域。
+dist/ 是完整靜態網站，可部署到 Nginx、Caddy 等靜態網站主機，不需要 Node.js server。build 使用相對 base，另有 npm run build:desktop 供 Tauri，請不要把 desktop 產物部署到公網。
 
 ## Windows
 
